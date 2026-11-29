@@ -119,10 +119,10 @@ public:
     publish_timer_ = this->create_wall_timer(
       period, std::bind(&RealToSimBridge::publishTimerCallback, this));
 
-    // Publisher to UR sim robot trajectory controller (BEST_EFFORT to match controller)
+    // Publisher to UR sim robot trajectory controller (RELIABLE works with both RELIABLE and BEST_EFFORT subscribers)
     ur_trajectory_pub_ = this->create_publisher<trajectory_msgs::msg::JointTrajectory>(
       "/sim/sim_scaled_joint_trajectory_controller/joint_trajectory", 
-      rclcpp::QoS(10).best_effort());
+      rclcpp::QoS(10).reliable());
 
     // ==================== GRIPPER CONFIGURATION ====================
     gripper_real_joint_name_ = "ur10e_gripper_joint";
@@ -130,7 +130,7 @@ public:
 
     gripper_trajectory_pub_ = this->create_publisher<trajectory_msgs::msg::JointTrajectory>(
       "/sim/sim_gripper_controller/joint_trajectory",
-      rclcpp::QoS(10).best_effort());
+      rclcpp::QoS(10).reliable());
 
     // ==================== KAWASAKI + AGV CONFIGURATION ====================
     // Joint name mapping: real -> sim
@@ -155,10 +155,10 @@ public:
       "sim_kawasaki_joint6"
     };
 
-    // Publisher to Kawasaki sim trajectory controller (BEST_EFFORT to match controller)
+    // Publisher to Kawasaki sim trajectory controller (RELIABLE works with both RELIABLE and BEST_EFFORT subscribers)
     kawasaki_trajectory_pub_ = this->create_publisher<trajectory_msgs::msg::JointTrajectory>(
       "/sim/kawasaki_controller/joint_trajectory",
-      rclcpp::QoS(10).best_effort());
+      rclcpp::QoS(10).reliable());
 
     // Precompute reverse mapping: sim_joint_name -> real_joint_name (UR)
     for (const auto& sim_joint_name : ur_sim_joint_order_) {

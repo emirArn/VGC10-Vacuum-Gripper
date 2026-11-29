@@ -163,7 +163,7 @@ class VacuumGripper:
         self._node.get_logger().info(f"VAKUM AÇ (hedef {self._vacuum_pct}%)")
         # SIRA ÖNEMLİ: bağ, mesajın ULAŞTIĞI ANDAKİ göreli pozla kurulur.
         # Kap şu anda parçaya değiyor; hareket etmeden önce gönderilmeli.
-        self._sim_attach()
+        self.sim_grip()
 
         if not self._require_confirmation:
             time.sleep(0.5)
@@ -200,7 +200,7 @@ class VacuumGripper:
     def release(self) -> bool:
         self._send(MODE_RELEASE, 0)
         self._node.get_logger().info("VAKUM BIRAK")
-        self._sim_detach()
+        self.sim_release()
         time.sleep(0.5)
         return True
 
@@ -230,7 +230,7 @@ class VacuumGripper:
         yoksa kutu daha ilk taramada kolun peşinden sürüklenir. Launch da
         spawn'dan sonra bir detach yayınlıyor; bu ikinci kemer.
         """
-        self._sim_detach()
+        self.sim_release(repeat=1, delay=0.0)
 
     # --- Gazebo SuctionPlugin (/suction/enable) & Real/Sim Ayrımı ---------
 

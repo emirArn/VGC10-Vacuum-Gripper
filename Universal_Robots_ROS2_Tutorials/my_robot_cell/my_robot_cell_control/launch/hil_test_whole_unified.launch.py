@@ -630,36 +630,39 @@ def launch_setup(context, *args, **kwargs):
     )
 
     # === VAKUMLA TUTMA KÖPRÜSÜ (ROS → Gazebo) ===
-    # whole_cell_sim.urdf.xacro'daki DetachableJoint eklentisi bu iki gz
-    # topic'ini dinliyor. Tek yönlü ([ değil ]): ROS'tan Gazebo'ya.
-    # Gerçek robotta bu köprü hiç çalışmaz; gemini_robotics_ros yine de aynı
-    # ROS topic'lerine yayınlar ve kimse dinlemediği için zararsızdır.
-    vacuum_attach_bridge = Node(
+    # Eski sabit DetachableJoint (/vacuum/attach, /vacuum/detach) devre dışı.
+    # Bunun yerine simrobot_ur_macro.xacro'daki SuctionPlugin (/suction/enable) kullanılıyor.
+    # vacuum_attach_bridge = Node(
+    #     package="ros_gz_bridge",
+    #     executable="parameter_bridge",
+    #     name="vacuum_attach_bridge",
+    #     arguments=[
+    #         "/vacuum/attach@std_msgs/msg/Empty]gz.msgs.Empty",
+    #         "/vacuum/detach@std_msgs/msg/Empty]gz.msgs.Empty",
+    #     ],
+    #     output="screen",
+    # )
+
+    # initial_detach = TimerAction(
+    #     period=26.0,  # conveyor_spawn (22 s) + spawn'ın oturması
+    #     actions=[
+    #         ExecuteProcess(
+    #             cmd=["gz", "topic", "-t", "/vacuum/detach",
+    #                  "-m", "gz.msgs.Empty", "-p", ""],
+    #             output="screen",
+    #         ),
+    #     ],
+    # )
+
+    # SuctionPlugin köprüsü (ROS → Gazebo: /suction/enable)
+    suction_enable_bridge = Node(
         package="ros_gz_bridge",
         executable="parameter_bridge",
-        name="vacuum_attach_bridge",
+        name="suction_enable_bridge",
         arguments=[
-            "/vacuum/attach@std_msgs/msg/Empty]gz.msgs.Empty",
-            "/vacuum/detach@std_msgs/msg/Empty]gz.msgs.Empty",
+            "/suction/enable@std_msgs/msg/Bool]gz.msgs.Boolean",
         ],
         output="screen",
-    )
-
-    # DetachableJoint BAŞLANGIÇTA BAĞLI gelir: child_model dünyada belirir
-    # belirmez eklemi kurar (ölçüldü, 11 Ağu 2026). RedCube 22. saniyede spawn
-    # edildiğine göre, hemen ardından bir kez detach yayınlanmazsa kutu daha
-    # ilk hareketten itibaren emme kabına kaynaklı olur ve kolun peşinden
-    # sürüklenir. gz topic doğrudan kullanılıyor: köprünün o ana kadar ayağa
-    # kalkmış olmasına bağlı kalmamak için.
-    initial_detach = TimerAction(
-        period=26.0,  # conveyor_spawn (22 s) + spawn'ın oturması
-        actions=[
-            ExecuteProcess(
-                cmd=["gz", "topic", "-t", "/vacuum/detach",
-                     "-m", "gz.msgs.Empty", "-p", ""],
-                output="screen",
-            ),
-        ],
     )
 
     # Gazebo → ROS TF bridge (diff_drive plugin odom→ota_base_link TF yayınlıyor)
@@ -1015,14 +1018,15 @@ def launch_setup(context, *args, **kwargs):
         # 2. Simülasyon (10 sn sonra - unified URDF, tek spawn)
         delayed_sim_spawn_and_nodes,
 
-        # Vakumla tutma köprüsü (ROS → Gazebo DetachableJoint)
-        vacuum_attach_bridge,
+        # Vakumla tutma köprüsü (ROS → Gazebo SuctionPlugin /suction/enable)
+        # vacuum_attach_bridge,
+        suction_enable_bridge,
 
         # 3. Konveyör belt (22 sn sonra - Gazebo + robot spawn tamamlanınca)
         conveyor_spawn,
 
         # 3b. RedCube spawn olur olmaz eklem kurulduğu için bir kez ayır (26 sn)
-        initial_detach,
+        # initial_detach,
 
         # 4. Sim MoveIt (25 sn sonra - kendi GroupAction ile /sim namespace)
         # Sadece digital_twin=true ise eklenecek.

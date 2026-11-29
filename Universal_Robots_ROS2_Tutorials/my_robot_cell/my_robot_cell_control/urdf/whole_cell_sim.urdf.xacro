@@ -183,7 +183,23 @@
 
          child_model SDF'te sabit bir isimdir: başka bir parça eklenecekse bu
          blok o parça için de tekrarlanmalı. -->
-    
+    <!-- Eski sabit DetachableJoint devre dışı — simrobot_ur_macro.xacro'daki
+         SuctionPlugin (/suction/enable) kullanılıyor.
+    <xacro:if value="$(arg use_vacuum_gripper)">
+      <gazebo>
+        <plugin filename="gz-sim-detachable-joint-system"
+                name="gz::sim::systems::DetachableJoint">
+          <parent_link>$(arg tf_prefix)ur10e_suction_cup</parent_link>
+          <child_model>RedCube</child_model>
+          <child_link>RedCube</child_link>
+          <attach_topic>/vacuum/attach</attach_topic>
+          <detach_topic>/vacuum/detach</detach_topic>
+          <output_topic>/vacuum/attached</output_topic>
+        </plugin>
+      </gazebo>
+    </xacro:if>
+    -->
+
   </xacro:if>
 
 </robot>
