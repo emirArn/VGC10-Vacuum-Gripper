@@ -17,6 +17,7 @@ install(PROGRAMS
     ${EXAMPLES_DIR}/sim_robot_goal.py
     ${EXAMPLES_DIR}/sim_robot_joint_goal.py
     ${EXAMPLES_DIR}/sim_gripper_goal.py
+    ${EXAMPLES_DIR}/auto_pick_place.py
 
 
     DESTINATION lib/${PROJECT_NAME}

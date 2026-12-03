@@ -27,6 +27,7 @@ install(PROGRAMS
     ${EXAMPLES_DIR}/sensing_robot.py
     ${EXAMPLES_DIR}/cleaning_mission_runner.py
     ${EXAMPLES_DIR}/red_detection_node.py
+    ${EXAMPLES_DIR}/auto_pick_place.py
     DESTINATION lib/${PROJECT_NAME}
 )
 
