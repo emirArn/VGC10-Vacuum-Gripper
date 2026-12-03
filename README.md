@@ -1,5 +1,11 @@
 # 🤖 IFARLAB Digital Twin & HIL Robotic Conveyor Tracking System
 
+[![ROS 2 Humble](https://img.shields.io/badge/ROS_2-Humble-22314E?logo=ros&logoColor=white)](https://docs.ros.org/en/humble/)
+[![Gazebo Harmonic](https://img.shields.io/badge/Gazebo-Harmonic-FF6F00?logo=gazebo&logoColor=white)](https://gazebosim.org/)
+[![MoveIt 2](https://img.shields.io/badge/MoveIt_2-Motion_Planning-1E88E5)](https://moveit.ros.org/)
+[![Robot UR10e + VGC10](https://img.shields.io/badge/Hardware-UR10e_%2B_VGC10-00897B)](#)
+[![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
+
 ![IFARLAB Digital Twin Showcase](demo_hd.gif)
 
 ## 📌 Overview
@@ -133,6 +139,16 @@ ros2 launch pymoveit2_real conveyor_tracking.launch.py
    * Dynamically tracks incoming workpieces on the active conveyor belt.
    * Intercepts the part, activates vacuum suction, verifies grip via contact sensor, and transfers the item to the designated placement target.
 
+### Alternative: Direct Gazebo Pick-and-Place (`auto_pick_place.py`) & Overhead Scene Camera
+For single-trip, deterministic pick-and-place into predefined toolkit slots (`toolkit1`–`toolkit4`) using live Gazebo model poses, nearest-branch IK, and the `/suction/enable` vacuum plugin:
+
+```bash
+# Picks RedCube from its live Gazebo pose and places it into toolkit1..toolkit4
+ros2 run pymoveit2_real auto_pick_place.py --target toolkit1
+```
+
+A fixed `640×480 @ 30 Hz` overhead RGB camera (`scene_camera` in `ifarlab.sdf`) frames the conveyor, toolkit rack, UR10e, and side table simultaneously, bridged to ROS 2 as `/sim/scene_camera/image` and `/sim/scene_camera/camera_info`.
+
 ---
 
 ## 🔌 Hardware & Signal I/O Mapping
@@ -147,6 +163,7 @@ The system maps simulation topics directly to physical robot I/O pins for seamle
 | **Conveyor Speed** | `AOUT0` (Analog Output) | Voltage reference controlling conveyor belt velocity |
 | **Suction Enable** | `/suction/enable` | Command signal activating/deactivating vacuum gripper |
 | **Suction Contact** | `suction_contact/contact` | Verifies physical grip between cup and workpiece |
+| **Scene Camera** | `/sim/scene_camera/image` | Fixed `640×480 @ 30 Hz` overhead RGB camera feed |
 
 ---
 
